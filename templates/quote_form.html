@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4">
+    <div class="bg-white shadow-xl rounded-lg overflow-hidden">
+        
+        <div class="bg-gray-800 px-6 py-4 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-white">
+                {% if quote %}Editar #{{ quote.quote_number }}{% else %}Nueva Cotización{% endif %}
+                <span class="text-gray-400 text-sm ml-2 font-normal">(Folio #{{ "{:04d}".format(next_folio) }})</span>
+            </h2>
+            <span class="text-xs bg-blue-600 text-white px-2 py-1 rounded">{{ "Licitación" if tender else "Manual" }}</span>
+        </div>
+
+        <form action="{{ url_for('quotes.save_quote') }}" method="POST" class="p-6">
+            {% if quote %}<input type="hidden" name="quote_id" value="{{ quote.id }}">{% endif %}
+            {% if tender %}<input type="hidden" name="tender_id" value="{{ tender.id }}">{% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-gray-50 p-4 rounded border">
+                <div class="col-span-3"><h3 class="text-xs font-bold text-gray-500 uppercase">Datos del Cliente</h3></div>
+                <div><label class="block text-xs font-bold mb-1">Razón Social</label><input type="text" name="client_name" value="{{ client_name }}" required class="w-full border p-2 rounded text-sm"></div>
+                <div><label class="block text-xs font-bold mb-1">RUT</label><input type="text" name="client_identifier" value="{{ client_rut }}" class="w-full border p-2 rounded text-sm"></div>
+                <div><label class="block text-xs font-bold mb-1">Dirección</label><input type="text" name="client_address" value="{{ client_address }}" class="w-full border p-2 rounded text-sm"></div>
+            </div>
+
+            <div class="mb-6 overflow-x-auto">
+                <table class="w-full text-left border-collapse" id="itemsTable">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-600 text-xs uppercase">
+                            <th class="p-3 border-b">Descripción</th>
+                            <th class="p-3 border-b w-20 text-center">Cant.</th>
+                            <th class="p-3 border-b w-32 text-right text-gray-400" title="Solo visible para ti">Costo Unit. (Neto)</th>
+                            <th class="p-3 border-b w-32 text-right">Precio Venta (Neto)</th>
+                            <th class="p-3 border-b w-32 text-right">Total Venta</th>
+                            <th class="p-3 border-b w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr class="item-row border-b">
+                            <td class="p-2"><input type="text" name="desc[]" value="{{ item.description }}" class="w-full border p-1 rounded text-sm"></td>
+                            <td class="p-2"><input type="number" name="qty[]" value="{{ item.quantity }}" min="1" class="qty-input w-full border p-1 rounded text-sm text-center"></td>
+                            
+                            <td class="p-2 bg-yellow-50"><input type="number" name="cost[]" value="{{ item.cost_price if item.cost_price else '' }}" step="0.01" placeholder="0" class="w-full border p-1 rounded text-sm text-right bg-white text-gray-500"></td>
+                            
+                            <td class="p-2"><input type="number" name="price[]" value="{{ item.unit_price if item.unit_price else '' }}" step="0.01" placeholder="0" class="price-input w-full border p-1 rounded text-sm text-right font-bold text-gray-800"></td>
+                            <td class="p-2 text-right font-mono text-sm total-display">$0</td>
+                            <td class="p-2 text-center"><button type="button" class="text-red-500 hover:text-red-700" onclick="removeRow(this)"><i class="fas fa-times"></i></button></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <button type="button" onclick="addRow()" class="mt-2 text-sm text-blue-600 font-medium">+ Agregar Ítem</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="space-y-3">
+                    <div class="flex gap-4">
+                        <div class="w-1/2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Vence</label>
+                            <input type="date" name="valid_until" value="{{ valid_until }}" class="w-full border p-2 rounded text-sm">
+                        </div>
+                        <div class="w-1/2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Fecha Entrega (Est.)</label>
+                            <input type="date" name="delivery_date" value="{{ quote.delivery_date.strftime('%Y-%m-%d') if quote and quote.delivery_date else '' }}" class="w-full border p-2 rounded text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Forma de Pago</label>
+                        <select name="payment_type" class="w-full border p-2 rounded text-sm bg-white">
+                            <option value="30 Días" {% if quote and quote.payment_type == '30 Días' %}selected{% endif %}>Crédito 30 Días</option>
+                            <option value="Contado" {% if quote and quote.payment_type == 'Contado' %}selected{% endif %}>Contado / Transferencia</option>
+                            <option value="50% Anticipo" {% if quote and quote.payment_type == '50% Anticipo' %}selected{% endif %}>50% Anticipo - 50% Contra Entrega</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Lugar Entrega / Condiciones</label>
+                        <input type="text" name="delivery_condition" value="{{ quote.delivery_condition if quote else 'Despacho a bodega cliente' }}" class="w-full border p-2 rounded text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Observaciones</label>
+                        <textarea name="observations" class="w-full border p-2 rounded text-sm h-20">{{ quote.observations if quote else '' }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded text-right flex flex-col justify-end">
+                    <div class="text-sm text-gray-600 mb-1">Subtotal Neto: <span id="finalNeto" class="font-bold text-gray-800">$0</span></div>
+                    <div class="text-sm text-gray-600 mb-1">IVA (19%): <span id="finalIVA" class="font-bold text-gray-800">$0</span></div>
+                    <div class="text-2xl font-bold text-blue-600 mt-2">Total: <span id="finalTotal">$0</span></div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4 border-t">
+                <a href="{{ url_for('quotes.my_quotes') }}" class="px-4 py-2 border rounded hover:bg-gray-50">Cancelar</a>
+                <button type="submit" name="action" value="save" class="px-6 py-2 bg-gray-800 text-white rounded shadow">Guardar</button>
+                <button type="submit" name="action" value="pdf" class="px-6 py-2 bg-blue-600 text-white rounded shadow font-bold">Guardar y PDF</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('input', calculateTotals);
+    window.addEventListener('load', calculateTotals);
+
+    function calculateTotals() {
+        let neto = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+            const price = parseFloat(row.querySelector('.price-input').value) || 0;
+            const total = qty * price;
+            row.querySelector('.total-display').textContent = '$ ' + total.toLocaleString('es-CL');
+            neto += total;
+        });
+        const iva = neto * 0.19;
+        document.getElementById('finalNeto').textContent = '$ ' + neto.toLocaleString('es-CL');
+        document.getElementById('finalIVA').textContent = '$ ' + iva.toLocaleString('es-CL');
+        document.getElementById('finalTotal').textContent = '$ ' + (neto + iva).toLocaleString('es-CL');
+    }
+
+    function removeRow(btn) { btn.closest('tr').remove(); calculateTotals(); }
+    
+    function addRow() {
+        const tbody = document.querySelector('#itemsTable tbody');
+        const newRow = document.createElement('tr');
+        newRow.className = 'item-row border-b';
+        newRow.innerHTML = `
+            <td class="p-2"><input type="text" name="desc[]" class="w-full border p-1 rounded text-sm"></td>
+            <td class="p-2"><input type="number" name="qty[]" value="1" min="1" class="qty-input w-full border p-1 rounded text-sm text-center"></td>
+            <td class="p-2 bg-yellow-50"><input type="number" name="cost[]" placeholder="0" class="w-full border p-1 rounded text-sm text-right bg-white text-gray-500"></td>
+            <td class="p-2"><input type="number" name="price[]" placeholder="0" class="price-input w-full border p-1 rounded text-sm text-right font-bold text-gray-800"></td>
+            <td class="p-2 text-right font-mono text-sm total-display">$0</td>
+            <td class="p-2 text-center"><button type="button" class="text-red-500" onclick="removeRow(this)"><i class="fas fa-times"></i></button></td>
+        `;
+        tbody.appendChild(newRow);
+    }
+</script>
+{% endblock %}

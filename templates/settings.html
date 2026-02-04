@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-4">
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">Configuración de Mi Empresa</h1>
+    
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+            
+            <div class="flex items-center space-x-6">
+                <div class="shrink-0">
+                    {% if user.company_logo_url %}
+                        <img class="h-24 w-24 object-contain border rounded-full" src="{{ url_for('static', filename=user.company_logo_url) }}" alt="Logo">
+                    {% else %}
+                        <div class="h-24 w-24 bg-gray-200 rounded-full flex items-center justify-center text-gray-400">
+                            <i class="fas fa-image text-3xl"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Logo de la Empresa</label>
+                    <input type="file" name="logo" accept=".png, .jpg, .jpeg" 
+                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 mt-2">
+                    <p class="text-xs text-gray-500 mt-1">Recomendado: PNG fondo transparente (200x200px)</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nombre Fantasía / Razón Social</label>
+                    <input type="text" name="company_name" value="{{ user.company_name or '' }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">RUT Empresa</label>
+                    <input type="text" name="company_rut" value="{{ user.company_rut or '' }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-sm font-medium text-gray-700">Giro / Actividad</label>
+                    <input type="text" name="company_giro" value="{{ user.company_giro or '' }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Teléfono Contacto</label>
+                    <input type="text" name="company_phone" value="{{ user.company_phone or '' }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dirección Comercial</label>
+                    <input type="text" name="company_address" value="{{ user.company_address or '' }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                </div>
+            </div>
+
+            <hr class="border-gray-200">
+
+            <div>
+                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Numeración de Documentos</h3>
+                <div class="w-1/2">
+                    <label class="block text-sm font-medium text-gray-700">Siguiente Número de Cotización</label>
+                    <div class="mt-1 flex rounded-md shadow-sm">
+                        <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">#</span>
+                        <input type="number" name="next_quote_number" value="{{ user.next_quote_number }}" class="flex-1 block w-full rounded-none rounded-r-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Este número se incrementará automáticamente al generar cotizaciones.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="bg-blue-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

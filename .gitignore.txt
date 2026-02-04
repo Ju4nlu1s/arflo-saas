@@ -1,0 +1,12 @@
+# Archivos de sistema y entorno
+venv/
+__pycache__/
+.env
+
+# Bases de datos locales (¡No subir!)
+*.db
+*.sqlite3
+instance/
+
+# Archivos temporales
+.DS_Store

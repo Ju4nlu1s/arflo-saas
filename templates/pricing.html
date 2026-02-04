@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planes de Suscripción - ARFLO SaaS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <div class="container mx-auto px-4 py-12">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800">Elige tu Plan</h1>
+            <p class="text-gray-600 mt-2">Acceso completo a licitaciones y gestión de cotizaciones.</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="mt-4 max-w-lg mx-auto">
+                {% for category, message in messages %}
+                  <div class="p-4 mb-2 text-sm text-white rounded {{ 'bg-red-500' if category == 'error' else 'bg-yellow-500' }}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition duration-300">
+                <div class="px-6 py-8 bg-gray-50 border-b border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-800 text-center">Mensual</h2>
+                    <p class="mt-4 text-center text-gray-500">Para freelancers y pruebas.</p>
+                    <div class="mt-6 text-center">
+                        <span class="text-4xl font-bold text-gray-800">$18.990</span>
+                        <span class="text-gray-500">/mes</span>
+                    </div>
+                </div>
+                <div class="px-6 py-8">
+                    <ul class="space-y-4 text-gray-600">
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Búsqueda de Licitaciones</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> 50 Cotizaciones/mes</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Gestión de Clientes</li>
+                    </ul>
+                    <form action="{{ url_for('payment.create_checkout_session') }}" method="POST" class="mt-8">
+                        <input type="hidden" name="price_id" value="price_monthly_ID_AQUI">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200">
+                            Elegir Mensual
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden border-2 border-blue-500 transform scale-105 z-10">
+                <div class="px-6 py-8 bg-blue-50 border-b border-blue-200">
+                    <div class="uppercase tracking-wide text-sm text-blue-600 font-bold text-center mb-2">Más Popular</div>
+                    <h2 class="text-2xl font-bold text-gray-800 text-center">Semestral</h2>
+                    <p class="mt-4 text-center text-gray-500">Para PyMEs en crecimiento.</p>
+                    <div class="mt-6 text-center">
+                        <span class="text-4xl font-bold text-gray-800">$79.990</span>
+                        <span class="text-gray-500">/semestre</span>
+                    </div>
+                </div>
+                <div class="px-6 py-8">
+                    <ul class="space-y-4 text-gray-600">
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Todo lo del plan Mensual</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Cotizaciones Ilimitadas</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Soporte Prioritario</li>
+                    </ul>
+                    <form action="{{ url_for('payment.create_checkout_session') }}" method="POST" class="mt-8">
+                        <input type="hidden" name="price_id" value="price_semester_ID_AQUI">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 shadow-md">
+                            Elegir Semestral
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition duration-300">
+                <div class="px-6 py-8 bg-gray-50 border-b border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-800 text-center">Anual</h2>
+                    <p class="mt-4 text-center text-gray-500">Ahorra más de 4 meses.</p>
+                    <div class="mt-6 text-center">
+                        <span class="text-4xl font-bold text-gray-800">$149.990</span>
+                        <span class="text-gray-500">/año</span>
+                    </div>
+                </div>
+                <div class="px-6 py-8">
+                    <ul class="space-y-4 text-gray-600">
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Todo Incluido</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> Análisis de Datos (DataMind)</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-2">✔</span> API Access</li>
+                    </ul>
+                    <form action="{{ url_for('payment.create_checkout_session') }}" method="POST" class="mt-8">
+                        <input type="hidden" name="price_id" value="price_annual_ID_AQUI">
+                        <button type="submit" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded transition duration-200">
+                            Elegir Anual
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

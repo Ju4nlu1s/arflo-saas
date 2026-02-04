@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-10 px-4">
+    <div class="bg-white shadow-xl rounded-lg overflow-hidden p-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">
+            <i class="fas fa-file-csv text-green-600 mr-2"></i>Cargar Licitaciones
+        </h2>
+        <p class="text-gray-500 mb-6 text-sm">
+            Sube el archivo CSV descargado de Mercado Público. El sistema detectará duplicados y actualizará la base de datos automáticamente.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-6" id="uploadForm">
+            
+            <div class="relative border-2 border-dashed border-gray-300 rounded-lg p-10 text-center hover:bg-gray-50 transition-colors group cursor-pointer" id="dropZone">
+                <input type="file" name="file" id="fileInput" 
+                       accept=".csv, text/csv, application/csv, text/x-csv, application/x-csv, text/comma-separated-values, text/x-comma-separated-values" 
+                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" required>
+                
+                <div class="space-y-2 pointer-events-none">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-blue-400 group-hover:text-blue-600 transition-colors" id="uploadIcon"></i>
+                    
+                    <p class="text-gray-600 font-medium" id="fileLabel">Haz clic aquí para seleccionar el archivo</p>
+                    <p class="text-xs text-gray-400" id="fileSubLabel">(Formato .csv de Mercado Público)</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4">
+                <a href="{{ url_for('main.dashboard') }}" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold shadow transition-colors flex items-center" id="submitBtn">
+                    <i class="fas fa-upload mr-2"></i> Procesar Datos
+                </button>
+            </div>
+
+        </form>
+
+        <div id="loadingMessage" class="hidden mt-4 text-center">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <p class="text-blue-600 font-bold mt-2">Procesando archivo... esto puede tomar unos segundos.</p>
+        </div>
+
+        <div class="mt-8 bg-yellow-50 p-4 rounded border border-yellow-200 text-sm">
+            <p class="font-bold text-yellow-800 mb-1"><i class="fas fa-info-circle mr-1"></i> Nota importante:</p>
+            <p class="text-yellow-700">
+                Asegúrate de que el archivo CSV tenga el formato estándar de Mercado Público (separado por punto y coma ";").
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const fileLabel = document.getElementById('fileLabel');
+    const fileSubLabel = document.getElementById('fileSubLabel');
+    const uploadIcon = document.getElementById('uploadIcon');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingMessage = document.getElementById('loadingMessage');
+
+    // 1. ESCUCHAR CAMBIOS EN EL INPUT (Cuando seleccionas archivo)
+    fileInput.addEventListener('change', function(e) {
+        if (fileInput.files.length > 0) {
+            const fileName = fileInput.files[0].name;
+            
+            // Cambiar texto visualmente
+            fileLabel.textContent = "Archivo seleccionado:";
+            fileLabel.classList.add('text-green-600', 'font-bold');
+            
+            fileSubLabel.textContent = fileName;
+            fileSubLabel.classList.remove('text-gray-400', 'text-xs');
+            fileSubLabel.classList.add('text-gray-800', 'text-lg', 'font-mono', 'mt-1');
+
+            // Cambiar icono
+            uploadIcon.className = "fas fa-file-csv text-5xl text-green-500";
+        }
+    });
+
+    // 2. MOSTRAR SPINNER AL ENVIAR
+    uploadForm.addEventListener('submit', function() {
+        if (fileInput.files.length > 0) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Cargando...';
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            loadingMessage.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

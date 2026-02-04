@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cotización {{ quote.quote_number }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+            @bottom-center {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: Helvetica, Arial, sans-serif;
+                font-size: 9px;
+                color: #888;
+            }
+        }
+        
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.3;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* LAYOUT GENERAL CON TABLAS PARA ALINEACIÓN PERFECTA */
+        .layout-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .layout-table td { vertical-align: top; padding: 0; }
+
+        /* HEADER */
+        .header-top { border-bottom: 3px solid #1e3a8a; padding-bottom: 15px; margin-bottom: 20px; }
+        
+        .logo-img { 
+            max-width: 180px; 
+            max-height: 70px; 
+            object-fit: contain; 
+        }
+
+        .company-name { font-size: 16px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; margin: 0; }
+        .company-details { font-size: 10px; color: #555; margin-top: 4px; }
+        .company-details div { margin-bottom: 2px; }
+
+        /* RECUADRO RUT (Estilo SII) */
+        .rut-box-container { text-align: right; }
+        .rut-box {
+            display: inline-block;
+            border: 2px solid #cc0000;
+            padding: 10px;
+            width: 220px;
+            text-align: center;
+        }
+        .rut-box .rut { color: #cc0000; font-weight: bold; font-size: 14px; display: block; margin-bottom: 5px; }
+        .rut-box .title { color: #cc0000; font-size: 16px; font-weight: bold; display: block; background: #fff; }
+        .rut-box .number { color: #000; font-size: 16px; font-weight: bold; display: block; margin-top: 5px; }
+
+        /* INFO CLIENTE Y DATOS */
+        .info-panel {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .label { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: bold; margin-bottom: 2px; }
+        .value { font-size: 11px; color: #0f172a; font-weight: 600; margin-bottom: 8px; display: block; }
+
+        /* BADGE MERCADO PÚBLICO */
+        .mp-badge {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            display: inline-block;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        /* TABLA DE ÍTEMS */
+        .items-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .items-table th { 
+            background-color: #1e3a8a; 
+            color: #fff; 
+            padding: 8px 10px; 
+            text-align: left; 
+            font-size: 10px; 
+            text-transform: uppercase; 
+        }
+        .items-table td { 
+            border-bottom: 1px solid #eee; 
+            padding: 8px 10px; 
+            font-size: 11px; 
+        }
+        .items-table tr:nth-child(even) { background-color: #fcfcfc; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* TOTALES */
+        .totals-table { width: 100%; margin-top: 20px; }
+        .totals-label { text-align: right; font-weight: bold; color: #555; padding-right: 15px; }
+        .totals-value { text-align: right; font-weight: bold; width: 120px; }
+        
+        .grand-total-row td { 
+            background-color: #1e3a8a; 
+            color: #fff; 
+            padding: 10px; 
+            font-size: 14px;
+        }
+        .grand-total-label { color: #fff; }
+
+        /* OBSERVACIONES Y FIRMA */
+        .obs-container { margin-top: 20px; border-top: 1px solid #ddd; padding-top: 10px; }
+        .obs-title { font-weight: bold; font-size: 10px; color: #333; margin-bottom: 5px; }
+        .obs-text { font-size: 10px; color: #555; white-space: pre-wrap; }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="layout-table header-top">
+        <tr>
+            <td style="width: 60%;">
+                <div style="margin-bottom: 10px;">
+                    {% if user.company_logo_url %}
+                        <img src="{{ url_for('static', filename=user.company_logo_url, _external=True) }}" class="logo-img">
+                    {% else %}
+                        <div style="font-size: 20px; font-weight: bold; color: #ccc;">LOGO</div>
+                    {% endif %}
+                </div>
+                
+                <div class="company-name">{{ user.company_name or 'SU EMPRESA' }}</div>
+                <div class="company-details">
+                    <div><strong>Giro:</strong> {{ user.company_giro or 'No especificado' }}</div>
+                    <div><strong>Dirección:</strong> {{ user.company_address or 'No especificada' }}</div>
+                    <div><strong>Contacto:</strong> {{ user.company_phone or '' }} | {{ user.email }}</div>
+                    <div style="margin-top: 5px; color: #1e3a8a;"><strong>Vendedor:</strong> {{ user.company_name or 'Ejecutivo' }}</div>
+                </div>
+            </td>
+
+            <td style="width: 40%; vertical-align: top;">
+                <div class="rut-box-container">
+                    <div class="rut-box">
+                        <span class="rut">R.U.T.: {{ user.company_rut or '99.999.999-9' }}</span>
+                        <span class="title">COTIZACIÓN</span>
+                        <span class="number">N° {{ quote.quote_number }}</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 11px; color: #555;">
+                        <strong>Fecha:</strong> {{ quote.issue_date.strftime('%d/%m/%Y') }}<br>
+                        <strong>Vence:</strong> {{ quote.due_date.strftime('%d/%m/%Y') }}
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="info-panel">
+        <table class="layout-table">
+            <tr>
+                <td style="width: 60%;">
+                    <div class="label">Señor(es):</div>
+                    <div class="value" style="font-size: 12px;">{{ quote.client.name }}</div>
+
+                    <div class="label">RUT:</div>
+                    <div class="value">{{ quote.client.identifier or 'N/A' }}</div>
+
+                    <div class="label">Dirección:</div>
+                    <div class="value">{{ quote.client.address or 'N/A' }}</div>
+                </td>
+
+                <td style="width: 40%;">
+                    {% if quote.tender %}
+                    <div style="margin-bottom: 8px;">
+                        <span class="mp-badge">ID MERCADO PÚBLICO: {{ quote.tender.code_mp }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="label">Forma de Pago:</div>
+                    <div class="value">{{ quote.payment_type or 'A convenir' }}</div>
+
+                    <div class="label">Entrega Estimada:</div>
+                    <div class="value">{{ quote.delivery_date.strftime('%d/%m/%Y') if quote.delivery_date else 'A convenir' }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 55%;">Descripción</th>
+                <th class="text-center" style="width: 10%;">Cant.</th>
+                <th class="text-right" style="width: 17%;">P. Unitario</th>
+                <th class="text-right" style="width: 18%;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in quote.items %}
+            <tr>
+                <td>
+                    <strong>{{ item.description }}</strong>
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-right">${{ "{:,.0f}".format(item.unit_price).replace(',', '.') }}</td>
+                <td class="text-right">${{ "{:,.0f}".format(item.total).replace(',', '.') }}</td>
+            </tr>
+            {% endfor %}
+            
+            {% if quote.items|length < 6 %}
+                {% for i in range(6 - quote.items|length) %}
+                <tr><td colspan="4" style="height: 25px;"></td></tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+
+    <table class="layout-table" style="margin-top: 15px;">
+        <tr>
+            <td style="width: 60%; padding-right: 20px;">
+                <div class="obs-container">
+                    <div class="obs-title">CONDICIONES / OBSERVACIONES:</div>
+                    <div class="obs-text">
+                        {{ quote.observations or 'Sin observaciones adicionales.' }}
+                        <br><br>
+                        {{ quote.delivery_condition or '' }}
+                    </div>
+                    
+                    <div style="margin-top: 15px; border: 1px dashed #ccc; padding: 10px; background: #fff;">
+                        <div class="obs-title">DATOS DE TRANSFERENCIA:</div>
+                        <div class="obs-text">
+                            Banco: <strong>ESTADO</strong><br>
+                            Tipo Cuenta: <strong>Cuenta Vista / Chequera Electrónica</strong><br>
+                            N° Cuenta: <strong>123-456-789</strong><br>
+                            Email: <strong>{{ user.email }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </td>
+
+            <td style="width: 40%;">
+                <table class="totals-table">
+                    <tr>
+                        <td class="totals-label">Subtotal Neto:</td>
+                        <td class="totals-value">${{ "{:,.0f}".format(subtotal).replace(',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="totals-label">IVA (19%):</td>
+                        <td class="totals-value">${{ "{:,.0f}".format(iva).replace(',', '.') }}</td>
+                    </tr>
+                    <tr class="grand-total-row">
+                        <td class="totals-label grand-total-label">TOTAL:</td>
+                        <td class="totals-value">${{ "{:,.0f}".format(subtotal + iva).replace(',', '.') }}</td>
+                    </tr>
+                </table>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <div style="border-bottom: 1px solid #333; width: 80%; margin: 0 auto;"></div>
+                    <div style="font-size: 10px; margin-top: 5px;">FIRMA O TIMBRE</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Cotización válida por 15 días salvo venta previa. Generada el {{ quote.issue_date.strftime('%d/%m/%Y %H:%M') }}.
+    </div>
+
+</body>
+</html>

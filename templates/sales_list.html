@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-10 px-4">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-green-700"><i class="fas fa-cash-register mr-2"></i>Reporte de Ventas</h1>
+            <p class="text-sm text-gray-500">Solo cotizaciones marcadas como "Ganadas"</p>
+        </div>
+        <a href="{{ url_for('quotes.my_quotes') }}" class="text-gray-600 hover:text-gray-800 text-sm">&larr; Volver a Cotizaciones</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow border border-green-100">
+            <p class="text-xs font-bold text-gray-500 uppercase">Venta Total (Con IVA)</p>
+            <p class="text-2xl font-bold text-green-600">${{ "{:,.0f}".format(total_venta + (total_venta * 0.19)).replace(',', '.') }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow border border-blue-100">
+            <p class="text-xs font-bold text-gray-500 uppercase">Utilidad Estimada (Margen)</p>
+            <p class="text-2xl font-bold text-blue-600">${{ "{:,.0f}".format(margen_total).replace(',', '.') }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg overflow-hidden overflow-x-auto">
+        <table class="min-w-full leading-normal">
+            <thead>
+                <tr class="bg-gray-100 text-left text-xs font-bold text-gray-600 uppercase">
+                    <th class="px-4 py-3">Folio</th>
+                    <th class="px-4 py-3">Cliente</th>
+                    <th class="px-4 py-3">F. Entrega</th>
+                    <th class="px-4 py-3">Pago</th>
+                    <th class="px-4 py-3 text-right text-red-400">Costo Adq.</th>
+                    <th class="px-4 py-3 text-right">IVA</th>
+                    <th class="px-4 py-3 text-right text-green-600">Total Venta</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                {% set costo = sale.total_cost %}
+                {% set neto = sale.total_amount %}
+                {% set iva = neto * 0.19 %}
+                {% set total = neto + iva %}
+                
+                <tr class="hover:bg-gray-50 border-b border-gray-200">
+                    <td class="px-4 py-4 text-sm font-mono text-gray-500">#{{ sale.quote_number }}</td>
+                    <td class="px-4 py-4 text-sm font-medium">{{ sale.client.name }}</td>
+                    <td class="px-4 py-4 text-sm text-gray-600">
+                        {{ sale.delivery_date.strftime('%d/%m/%Y') if sale.delivery_date else '--' }}
+                    </td>
+                    <td class="px-4 py-4 text-xs">
+                        <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded">{{ sale.payment_type or 'No def.' }}</span>
+                    </td>
+                    <td class="px-4 py-4 text-sm text-right text-red-400 font-mono">
+                        ${{ "{:,.0f}".format(costo).replace(',', '.') }}
+                    </td>
+                    <td class="px-4 py-4 text-sm text-right text-gray-500 font-mono">
+                        ${{ "{:,.0f}".format(iva).replace(',', '.') }}
+                    </td>
+                    <td class="px-4 py-4 text-sm text-right text-green-700 font-bold font-mono">
+                        ${{ "{:,.0f}".format(total).replace(',', '.') }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="p-8 text-center text-gray-400">No hay ventas registradas aún.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
